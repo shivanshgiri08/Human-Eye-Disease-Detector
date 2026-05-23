@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCT Retinal Analysis Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 5% 50px;
+            min-height: 100vh;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Typography & Utility */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 { font-size: 2rem; margin-bottom: 1rem; color: #f8fafc; }
+        h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #f8fafc; }
+        p { line-height: 1.7; color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1.1rem; }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Home Page */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .hero { grid-template-columns: 1fr; }
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .hero-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Prediction Section */
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            border-radius: 16px;
+            padding: 4rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        #file-input {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .preview-container {
+            margin-top: 2rem;
+            display: none;
+            text-align: center;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 1rem;
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #60a5fa;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Progress Bars */
+        .prob-bar-container {
+            margin-bottom: 1rem;
+        }
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .prob-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .prob-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 16px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--glass-border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">RetinalAI</div>
+        <div class="nav-links">
+            <a onclick="showSection('home')" class="active" id="nav-home">Home</a>
+            <a onclick="showSection('about')" id="nav-about">About</a>
+            <a onclick="showSection('predict')" id="nav-predict">Diagnose</a>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="active">
+        <div class="container hero">
+            <div>
+                <h1>Advanced OCT Retinal Analysis Platform</h1>
+                <p>Leveraging deep learning to provide rapid, highly accurate classifications of retinal Optical Coherence Tomography (OCT) scans. Identify CNV, DME, Drusen, and Normal conditions in seconds.</p>
+                <div class="glass-card">
+                    <h3>Why OCT Matters</h3>
+                    <p style="margin-bottom:0;">Over 30 million OCT scans are performed globally each year. Our platform aids clinicians by automating analysis, reducing manual workload, and delivering instant, expert-level diagnostic insights.</p>
+                </div>
+                <button class="hero-btn" onclick="showSection('predict')">Start Diagnosis Now</button>
+            </div>
+            <div style="display: flex; justify-content: center;">
+                <div class="glass-card" style="width: 100%; max-width: 400px; padding: 3rem; text-align: center; border: 1px solid rgba(96, 165, 250, 0.3); box-shadow: 0 0 40px rgba(59, 130, 246, 0.1);">
+                    <svg style="width: 100px; height: 100px; margin-bottom: 2rem; color: #60a5fa;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <h2>94.76%</h2>
+                    <p>Test Accuracy on 10,000+ images</p>
+                    <p style="font-size: 0.9rem; color: #475569;">Powered by MobileNetV3Large</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <h1>About the Dataset & Methodology</h1>
+            
+            <div class="glass-card">
+                <h2>Clinical Significance</h2>
+                <p><strong>Choroidal Neovascularization (CNV):</strong> Abnormal blood vessel growth beneath the retina, strongly associated with Age-Related Macular Degeneration (AMD).</p>
+                <p><strong>Diabetic Macular Edema (DME):</strong> Fluid accumulation and retinal thickening around the macula, a common complication of diabetes.</p>
+                <p><strong>Drusen:</strong> Deposits of fatty proteins under the retina indicating early-stage AMD.</p>
+                <p><strong>Normal:</strong> Healthy retina with preserved foveal contour and no signs of pathology.</p>
+            </div>
+
+            <div class="glass-card">
+                <h2>Dataset details</h2>
+                <p>The system was trained on 84,495 expert-labeled retinal OCT images sourced from retrospective cohorts (Kermany et al., 2018). Each image underwent a rigorous multi-tiered grading process involving medical students, ophthalmologists, and senior independent retinal specialists to ensure robust ground truth labels.</p>
+            </div>
+
+            <div class="glass-card">
+                <h2>Transfer Learning Approach</h2>
+                <p>We utilize Transfer Learning with MobileNetV3Large, a highly efficient convolutional neural network pre-trained on ImageNet. The architecture was fine-tuned on the OCT dataset, allowing it to accurately extract features specific to retinal pathologies despite the domain gap between natural RGB images and grayscale medical scans.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Predict Section -->
+    <section id="predict">
+        <div class="container" style="max-width: 800px;">
+            <h1 style="text-align: center;">Disease Identification</h1>
+            <p style="text-align: center;">Upload a retinal OCT image (JPEG/PNG) to receive an instant, AI-assisted prediction.</p>
+            
+            <div class="glass-card" style="position: relative; overflow: hidden;" id="upload-card">
+                <div class="loading-overlay" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 1rem; color: white;">Analyzing OCT Scan...</p>
+                </div>
+
+                <div class="upload-area" id="drop-zone">
+                    <svg style="width: 50px; height: 50px; color: var(--text-muted); margin-bottom: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <h3>Drag & Drop your OCT Scan here</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="file-input" accept="image/jpeg, image/png">
+                </div>
+
+                <div class="preview-container" id="preview-container">
+                    <img id="preview-img" class="preview-img" src="" alt="Scan Preview">
+                    <br>
+                    <button class="hero-btn" id="analyze-btn" style="margin-top: 0;">Run Analysis</button>
+                    <button class="hero-btn" id="reset-btn" style="background: transparent; border: 1px solid var(--glass-border); margin-left: 1rem;">Upload Different Image</button>
+                </div>
+
+                <div class="results-container" id="results-container">
+                    <div class="result-header">
+                        <div class="result-title" id="pred-class">CNV</div>
+                        <h3 id="pred-name" style="color: #cbd5e1;">Choroidal Neovascularization</h3>
+                        <p id="pred-desc" style="margin-top: 1rem;"></p>
+                    </div>
+
+                    <div class="glass-card" style="background: rgba(0,0,0,0.2);">
+                        <h3 style="margin-bottom: 1.5rem;">Confidence Scores</h3>
+                        <div id="prob-bars"></div>
+                    </div>
+                    
+                    <p style="text-align: center; font-size: 0.85rem; color: #64748b; margin-top: 2rem;" id="disclaimer"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Navigation Logic
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('nav-' + id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Upload Logic
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImg = document.getElementById('preview-img');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const loading = document.getElementById('loading');
+        const resultsContainer = document.getElementById('results-container');
+        
+        let selectedFile = null;
+
+        fileInput.addEventListener('change', handleFile);
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile();
+            }
+        });
+
+        function handleFile() {
+            if (fileInput.files.length === 0) return;
+            selectedFile = fileInput.files[0];
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                dropZone.style.display = 'none';
+                resultsContainer.style.display = 'none';
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(selectedFile);
+        }
+
+        resetBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+            resultsContainer.style.display = 'none';
+            dropZone.style.display = 'block';
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+            
+            loading.style.display = 'flex';
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    alert(data.error || 'An error occurred during prediction.');
+                    loading.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                    return;
+                }
+
+                // Render Results
+                document.getElementById('pred-class').innerText = data.prediction;
+                document.getElementById('pred-name').innerText = data.prediction_full_name;
+                document.getElementById('pred-desc').innerText = data.prediction_description;
+                document.getElementById('disclaimer').innerText = data.disclaimer;
+                
+                // Color coding based on result
+                const titleColor = data.prediction === 'NORMAL' ? '#4ade80' : '#f87171';
+                document.getElementById('pred-class').style.color = titleColor;
+
+                // Render probability bars
+                const probContainer = document.getElementById('prob-bars');
+                probContainer.innerHTML = '';
+                
+                data.all_preds.sort((a,b) => b.confidence - a.confidence).forEach(pred => {
+                    const barColor = pred.label === 'NORMAL' ? '#4ade80' : (pred.label === data.prediction ? '#f87171' : '#3b82f6');
+                    
+                    const barHtml = `
+                        <div class="prob-bar-container">
+                            <div class="prob-label">
+                                <span>${pred.label}</span>
+                                <span>${pred.confidence}%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill" style="width: 0%; background: ${barColor}"></div>
+                            </div>
+                        </div>
+                    `;
+                    probContainer.insertAdjacentHTML('beforeend', barHtml);
+                });
+
+                previewContainer.style.display = 'none';
+                loading.style.display = 'none';
+                resultsContainer.style.display = 'block';
+
+                // Animate bars
+                setTimeout(() => {
+                    const fills = document.querySelectorAll('.prob-fill');
+                    data.all_preds.sort((a,b) => b.confidence - a.confidence).forEach((pred, i) => {
+                        fills[i].style.width = pred.confidence + '%';
+                    });
+                }, 100);
+
+            } catch (error) {
+                alert('Network error. Ensure the server is running.');
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
